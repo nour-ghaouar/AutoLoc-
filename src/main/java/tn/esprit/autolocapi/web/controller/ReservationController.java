@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autolocapi.service.IReservationService;
 import tn.esprit.autolocapi.web.dto.ReservationDTO;
+import tn.esprit.autolocapi.web.dto.ReservationResponseDTO;
+import tn.esprit.autolocapi.web.dto.ReservationWithContratRequestDTO;
 
 import java.util.List;
 
@@ -60,5 +62,40 @@ public class ReservationController {
             @PathVariable Long id) {
 
         reservationService.deleteById(id);
+    }
+
+    @PutMapping(
+            "/{idReservation}/affecter-client"
+    )
+    public ReservationResponseDTO
+    affecterReservationAClient(
+
+            @PathVariable Long idReservation,
+
+            @RequestParam String nom,
+
+            @RequestParam String prenom) {
+
+        return reservationService
+                .affecterReservationAClient(
+                        idReservation,
+                        nom,
+                        prenom
+                );
+    }
+
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO
+    creerReservationEtContratAssocie(
+
+            @Valid
+            @RequestBody
+            ReservationWithContratRequestDTO requestDTO) {
+
+        return reservationService
+                .creerReservationEtContratAssocie(
+                        requestDTO
+                );
     }
 }

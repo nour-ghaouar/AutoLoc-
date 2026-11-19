@@ -61,4 +61,34 @@ public class VehiculeController {
 
         vehiculeService.deleteById(id);
     }
+
+    @PutMapping(
+            "/{idVehicule}/affecter-equipement/{idEquipement}"
+    )
+    public VehiculeDTO affecterVehiculeAEquipement(
+
+            @PathVariable Long idVehicule,
+
+            @PathVariable Long idEquipement) {
+
+        return vehiculeService
+                .affecterVehiculeAEquipement(
+                        idVehicule,
+                        idEquipement
+                );
+    }
+
+    @PutMapping("/affecter-maintenance")
+    public VehiculeDTO affecterMaintenanceAvehicule(
+
+            @RequestParam String description,
+
+            @RequestParam String immatriculation) {
+
+        return vehiculeService
+                .affecterMaintenanceAvehicule(
+                        description,
+                        immatriculation
+                );
+    }
 }

@@ -8,6 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autolocapi.service.IContratService;
 import tn.esprit.autolocapi.web.dto.ContratDTO;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -60,5 +63,34 @@ public class ContratController {
             @PathVariable Long id) {
 
         contratService.deleteById(id);
+    }
+
+    @PutMapping("/affecter-reservation")
+    public ContratDTO affecterContratAReservation(
+
+            @RequestParam
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
+            LocalDate dateSignature,
+
+            @RequestParam
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
+            LocalDate dateDebut,
+
+            @RequestParam
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
+            LocalDate dateFin) {
+
+        return contratService
+                .affecterContratAReservation(
+                        dateSignature,
+                        dateDebut,
+                        dateFin
+                );
     }
 }

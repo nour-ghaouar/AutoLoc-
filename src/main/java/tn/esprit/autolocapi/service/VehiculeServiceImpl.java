@@ -1,5 +1,6 @@
 package tn.esprit.autolocapi.service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autolocapi.domain.Agence;
@@ -9,7 +10,11 @@ import tn.esprit.autolocapi.mapper.VehiculeMapper;
 import tn.esprit.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autolocapi.repository.IVehiculeRepository;
 import tn.esprit.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autolocapi.domain.Equipement;
+import tn.esprit.autolocapi.domain.Maintenance;
 
+import tn.esprit.autolocapi.repository.IEquipementRepository;
+import tn.esprit.autolocapi.repository.IMaintenanceRepository;
 import java.util.List;
 
 @Service
@@ -20,6 +25,8 @@ public class VehiculeServiceImpl
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final VehiculeMapper vehiculeMapper;
+    private final IEquipementRepository equipementRepository;
+    private final IMaintenanceRepository maintenanceRepository;
 
     @Override
     public VehiculeDTO create(
@@ -122,5 +129,69 @@ public class VehiculeServiceImpl
                                 "Agence",
                                 id
                         ));
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterVehiculeAEquipement(
+            Long idVehicule,
+            Long idEquipement) {
+
+        Vehicule vehicule =
+                vehiculeRepository.findById(idVehicule)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Vehicule",
+                                        idVehicule
+                                ));
+
+        Equipement equipement =
+                equipementRepository.findById(idEquipement)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Equipement",
+                                        idEquipement
+                                ));
+
+        vehicule.getEquipements()
+                .add(equipement);
+
+        Vehicule saved =
+                vehiculeRepository.save(vehicule);
+
+        return vehiculeMapper.toDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterMaintenanceAvehicule(
+            String description,
+            String immatriculation) {
+
+        Maintenance maintenance =
+                maintenanceRepository
+                        .findByDescription(description)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Maintenance introuvable avec la description : "
+                                                + description
+                                ));
+
+        Vehicule vehicule =
+                vehiculeRepository
+                        .findByImmatriculation(
+                                immatriculation
+                        )
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Vehicule introuvable avec l'immatriculation : "
+                                                + immatriculation
+                                ));
+
+        maintenance.setVehicule(vehicule);
+
+        maintenanceRepository.save(maintenance);
+
+        return vehiculeMapper.toDTO(vehicule);
     }
 }

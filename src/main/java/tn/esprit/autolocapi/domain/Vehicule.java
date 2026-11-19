@@ -66,4 +66,6 @@ public class Vehicule {
 
     @OneToMany(mappedBy = "vehicule")
     private List<Reservation> reservations = new ArrayList<>();
+
+
 }

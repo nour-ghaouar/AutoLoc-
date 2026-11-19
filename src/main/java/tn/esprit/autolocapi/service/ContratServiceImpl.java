@@ -1,5 +1,6 @@
 package tn.esprit.autolocapi.service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autolocapi.domain.Contrat;
@@ -10,6 +11,7 @@ import tn.esprit.autolocapi.repository.IContratRepository;
 import tn.esprit.autolocapi.repository.IReservationRepository;
 import tn.esprit.autolocapi.web.dto.ContratDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -20,6 +22,7 @@ public class ContratServiceImpl
     private final IContratRepository contratRepository;
     private final IReservationRepository reservationRepository;
     private final ContratMapper contratMapper;
+
 
     @Override
     public ContratDTO create(ContratDTO dto) {
@@ -124,5 +127,47 @@ public class ContratServiceImpl
                                 "Reservation",
                                 id
                         ));
+    }
+
+    @Override
+    @Transactional
+    public ContratDTO affecterContratAReservation(
+            LocalDate dateSignature,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+
+        Contrat contrat =
+                contratRepository
+                        .findByDateSignature(
+                                dateSignature
+                        )
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Contrat introuvable avec la date de signature : "
+                                                + dateSignature
+                                ));
+
+        Reservation reservation =
+                reservationRepository
+                        .findByDateDebutAndDateFin(
+                                dateDebut,
+                                dateFin
+                        )
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Reservation introuvable entre "
+                                                + dateDebut
+                                                + " et "
+                                                + dateFin
+                                ));
+
+        contrat.setReservation(reservation);
+
+        reservation.setContrat(contrat);
+
+        Contrat saved =
+                contratRepository.save(contrat);
+
+        return contratMapper.toDTO(saved);
     }
 }
