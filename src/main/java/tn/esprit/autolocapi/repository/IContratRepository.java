@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import tn.esprit.autolocapi.domain.Contrat;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 public interface IContratRepository
@@ -11,5 +12,11 @@ public interface IContratRepository
 
     Optional<Contrat> findByDateSignature(
             LocalDate dateSignature
+    );
+
+    List<Contrat>
+    findByValideTrueAndReservation_DateFinBetween(
+            LocalDate dateDebut,
+            LocalDate dateFin
     );
 }
